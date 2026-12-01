@@ -27,27 +27,23 @@ describe('Official catalogs', () => {
   })
 })
 
-describe('Optional Office bundle', () => {
-  it('ships disabled by default and appears in More with the Experimental badge', () => {
-    const office = '@deepseek-ai/dsh-office-frame-forwarding-bundle'
-    expect(OPTIONAL_BUNDLES).toContain(office)
-    expect(MORE_BUNDLES).toContain(office)
-    expect(EXPERIMENTAL_BUNDLES.has(office)).toBe(true)
-    expect(HIDDEN_BUNDLES.has(office)).toBe(false)
-    for (const template of Object.values(PROFILE_TEMPLATES)) {
-      expect(template.bundles).not.toContain(office)
-    }
+describe('Optional bundles', () => {
+  it('ships none by default after the Web-only trim', () => {
+    expect(OPTIONAL_BUNDLES).toEqual([])
+    expect(EXPERIMENTAL_BUNDLES.size).toBe(0)
+    expect(HIDDEN_BUNDLES.has('@deepseek-ai/dsh-web-app')).toBe(true)
+    expect(MORE_BUNDLES).toEqual([
+      '@deepseek-ai/dsh-subagent-codex',
+      '@deepseek-ai/dsh-subagent-claude-code',
+    ])
   })
 })
 
 describe('Shipped profile templates', () => {
-  it('stack each mode bundle on base except the standalone minimal SDK', () => {
+  it('keeps only the Web and headless profiles', () => {
     expect(PROFILE_TEMPLATES).toEqual({
-      acp: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'] },
       web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
       headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
-      sdk: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'] },
-      'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },
     })
   })
 })

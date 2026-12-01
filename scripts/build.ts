@@ -71,8 +71,8 @@ export function parseBuildArguments(args: readonly string[]): BuildArguments {
 
 /**
  * Construct the build steps of one scope as a gate dependency graph.
- * Artifact steps generate Typert from source before Host compilation, then bundle Host,
- * Desktop, and Client artifacts before Web. Native output also precedes Host compilation.
+ * Artifact steps generate Typert from source before Host compilation, then bundle Host
+ * and Client artifacts before Web. Native output also precedes Host compilation.
  * The typecheck scope generates Typert before compiling Host and Client packages; it writes no
  * bundle. In complete and typecheck scopes each aggregate check waits only for its own face's
  * package compilation; alone, the
