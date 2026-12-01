@@ -23,6 +23,8 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 declare module '@deepseek-ai/dsh-jobs' {
   interface JobKindMap {
     'test-task': 'test-task'
+    /** Short kind used by notice-budget tests after tool-terminal was trimmed. */
+    'pty-send': 'pty-send'
   }
 }
 
