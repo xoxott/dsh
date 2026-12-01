@@ -174,7 +174,7 @@ describe('composer stats pills', () => {
   it('compact keeps only speed and cache hit, with no interactive statistics', () => {
     const { source } = makeSource({ nodes: [timedStep()] })
     const view = render(<StatsPills {...props(source)} usePerformanceUsage={selector => selector('compact')} />)
-    expect(view.container.textContent).toBe('20 tok/sCache hit 90%')
+    expect(view.container.textContent).toBe('20 tok/sCache hit 90.00%')
     expect(view.queryByRole('button')).toBeNull()
     fireEvent.mouseOver(view.getByText('20 tok/s'))
     expect(view.queryByRole('dialog')).toBeNull()
@@ -202,8 +202,8 @@ describe('composer stats pills', () => {
     // it; the usage pill leads with the whole-log token total. Its accessible
     // name separates the segments the visual sep glyph joins.
     const usagePill = view.getAllByRole('button')
-    expect(usagePill.map(pill => pill.textContent)).toEqual(['105 tok·Cache hit 90%'])
-    expect(usagePill[0]!.getAttribute('aria-label')).toBe('105 tok · Cache hit 90%')
+    expect(usagePill.map(pill => pill.textContent)).toEqual(['105 tok·Cache hit 90.00%'])
+    expect(usagePill[0]!.getAttribute('aria-label')).toBe('105 tok · Cache hit 90.00%')
     const empty = makeSource()
     const emptyView = render(<StatsPills {...props(empty.source, {
       tokenUsage: { uncachedInputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
@@ -213,11 +213,11 @@ describe('composer stats pills', () => {
   })
 
   it.each([
-    { actual: '98.6%', tokenUsageValue: tokenUsage(986, 14), expected: 'Cache hit 99%' },
-    { actual: '99.1%', tokenUsageValue: tokenUsage(991, 9), expected: 'Cache hit 99%' },
-    { actual: '99.49%', tokenUsageValue: tokenUsage(9_949, 51), expected: 'Cache hit 99%' },
-    { actual: '99.5%', tokenUsageValue: tokenUsage(995, 5), expected: 'Cache hit 99.5%' },
-    { actual: '99.94%', tokenUsageValue: tokenUsage(9_994, 6), expected: 'Cache hit 99.9%' },
+    { actual: '98.6%', tokenUsageValue: tokenUsage(986, 14), expected: 'Cache hit 98.60%' },
+    { actual: '99.1%', tokenUsageValue: tokenUsage(991, 9), expected: 'Cache hit 99.10%' },
+    { actual: '99.49%', tokenUsageValue: tokenUsage(9_949, 51), expected: 'Cache hit 99.49%' },
+    { actual: '99.5%', tokenUsageValue: tokenUsage(995, 5), expected: 'Cache hit 99.50%' },
+    { actual: '99.94%', tokenUsageValue: tokenUsage(9_994, 6), expected: 'Cache hit 99.94%' },
     { actual: '99.95%', tokenUsageValue: tokenUsage(9_995, 5), expected: 'Cache hit 99.95%' },
     { actual: '99.955%', tokenUsageValue: tokenUsage(19_991, 9), expected: 'Cache hit 99.96%' },
     { actual: '99.985%', tokenUsageValue: tokenUsage(19_997, 3), expected: 'Cache hit 99.99%' },
@@ -249,7 +249,7 @@ describe('composer stats pills', () => {
     const pills = [...view.container.querySelectorAll('[data-composer-stat]')]
     expect(pills.map(pill => [pill.getAttribute('data-composer-stat'), pill.textContent])).toEqual([
       ['activity', '1 turns 1 steps·20 tok/s'],
-      ['usage', '105 tok·Cache hit 90%'],
+      ['usage', '105 tok·Cache hit 90.00%'],
     ])
   })
 
@@ -294,7 +294,7 @@ describe('composer stats pills', () => {
     expect(dialog.firstChild?.textContent).toBe('Token usage105 tok')
     const tokens = dialog.querySelector('[data-session-stats-usage]') as HTMLElement
     expect(tokens).toBeTruthy()
-    expect(tokens.textContent).toContain('Cache hit90%')
+    expect(tokens.textContent).toContain('Cache hit90.00%')
     expect(tokens.textContent).toContain('Uncached input10 tok')
     expect(tokens.textContent).toContain('Cached input90 tok')
     // A session that never wrote cache drops the row rather than showing 0.
@@ -376,7 +376,7 @@ describe('composer stats pills', () => {
   })
 
   describe('full reading of a cut-off pill', () => {
-    const FULL = '105 tok · Cache hit 90%'
+    const FULL = '105 tok · Cache hit 90.00%'
 
     function renderCut(overflow: boolean, mode: 'detailed' | 'compact' = 'detailed') {
       vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(overflow ? 200 : 80)
@@ -415,10 +415,10 @@ describe('composer stats pills', () => {
 
     it('pins a cut-off static reading on tap', () => {
       const view = renderCut(true, 'compact')
-      const plainPill = view.getByText('Cache hit 90%').parentElement!
+      const plainPill = view.getByText('Cache hit 90.00%').parentElement!
       fireEvent.pointerDown(plainPill, { pointerType: 'touch' })
       fireEvent.click(plainPill)
-      expect(tooltipText(view)).toBe('Cache hit 90%')
+      expect(tooltipText(view)).toBe('Cache hit 90.00%')
     })
   })
 
@@ -431,7 +431,7 @@ describe('composer stats pills', () => {
     // Context occupancy lives on the composer's ContextMeter ring, not here.
     const pills = view.getAllByRole('button')
     expect(pills).toHaveLength(1)
-    expect(pills[0]!.textContent).toBe('105 tok·Cache hit 90%')
+    expect(pills[0]!.textContent).toBe('105 tok·Cache hit 90.00%')
   })
 
   it('drops the usage pill when no projection is composed', () => {
@@ -532,7 +532,7 @@ describe('composer stats pills', () => {
         cacheWriteTokens: 100,
       },
     })} />)
-    expect(view.getAllByRole('button')[0]!.textContent).toBe('207 tok·Cache hit 45%')
+    expect(view.getAllByRole('button')[0]!.textContent).toBe('207 tok·Cache hit 45.00%')
     // A session that did write cache keeps the row, exact.
     fireEvent.click(view.getAllByRole('button')[0]!)
     expect(view.getByRole('dialog').textContent).toContain('Cache write100 tok')

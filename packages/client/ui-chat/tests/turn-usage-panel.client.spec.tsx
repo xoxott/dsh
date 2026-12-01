@@ -42,7 +42,7 @@ describe('TurnUsagePanel', () => {
     const details = dialog.querySelector('[data-turn-usage-details]') as HTMLElement
     expect(details).toBeTruthy()
     expect(details.textContent).toContain('Provider / modeldeepseek/deepseek-chat')
-    expect(details.textContent).toContain('Cache hit49.4%')
+    expect(details.textContent).toContain('Cache hit49.40%')
     expect(details.textContent).toContain('Uncached input5,060 tok')
     expect(details.textContent).toContain('Cached input4,940 tok')
     expect(details.textContent).toContain('Cache write0 tok')
@@ -83,7 +83,7 @@ describe('TurnUsagePanel', () => {
 
     fireEvent.click(trigger)
     const dialog = view.getByRole('dialog')
-    expect(dialog.textContent).toContain('Cache hit99.9%')
+    expect(dialog.textContent).toContain('Cache hit99.90%')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(view.queryByRole('dialog')).toBeNull()
     expect(trigger.getAttribute('aria-expanded')).toBe('false')

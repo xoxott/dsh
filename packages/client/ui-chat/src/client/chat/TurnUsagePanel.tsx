@@ -33,7 +33,7 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
 
   const cacheHit = usage.cacheReadTokens === undefined
     ? null
-    : formatCacheHitPercent(usage.cacheReadTokens, usage.totalTokens - usage.outputTokens, 1)
+    : formatCacheHitPercent(usage.cacheReadTokens, usage.totalTokens - usage.outputTokens, 2)
   const total = formatCompactCount(usage.totalTokens, t)
   const routes = usage.routes?.map(route => `${route.provider}/${route.model}`).join(', ') ?? ''
 

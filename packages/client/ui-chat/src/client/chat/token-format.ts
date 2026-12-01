@@ -29,9 +29,16 @@ export function formatExactTokens(value: number, t: ChatViewSlotProps['t']): str
   return groups.join(t('number.groupSeparator'))
 }
 
+/** Ordinary cache-hit display precision in decimal places after the percent point. */
+export type CacheHitDecimalPlaces = 0 | 1 | 2
+
 /** Round a cache-read ratio to exact percentage units, with positive ties rounded up. */
-function roundedPercentUnits(cacheReadTokens: number, denominator: number, decimalPlaces: 0 | 1): number {
-  const unitsPerPercent = decimalPlaces === 0 ? 1 : 10
+function roundedPercentUnits(
+  cacheReadTokens: number,
+  denominator: number,
+  decimalPlaces: CacheHitDecimalPlaces,
+): number {
+  const unitsPerPercent = 10 ** decimalPlaces
   const scale = unitsPerPercent * 100
   const doubledScale = scale * 2
   const denominatorQuotient = Math.floor(denominator / doubledScale)
@@ -49,11 +56,15 @@ function roundedPercentUnits(cacheReadTokens: number, denominator: number, decim
   return lower
 }
 
-function displayPercentUnits(units: number, decimalPlaces: 0 | 1): string {
+function displayPercentUnits(units: number, decimalPlaces: CacheHitDecimalPlaces): string {
   if (decimalPlaces === 0) return String(units)
-  const whole = Math.floor(units / 10)
-  const tenths = units % 10
-  return tenths === 0 ? String(whole) : `${whole}.${tenths}`
+  const divisor = 10 ** decimalPlaces
+  const whole = Math.floor(units / divisor)
+  const frac = units % divisor
+  // One decimal place still drops a trailing zero (`50` not `50.0`); two places
+  // always keep both digits so ordinary ratios match the usage dialog.
+  if (decimalPlaces === 1 && frac === 0) return String(whole)
+  return `${whole}.${String(frac).padStart(decimalPlaces, '0')}`
 }
 
 /**
@@ -67,14 +78,14 @@ function displayPercentUnits(units: number, decimalPlaces: 0 | 1): string {
 export function formatCacheHitPercent(
   cacheReadTokens: number,
   promptTokens: number,
-  decimalPlaces: 0 | 1 = 0,
+  decimalPlaces: CacheHitDecimalPlaces = 2,
 ): string | null {
   if (promptTokens === 0) return null
   const missedInputTokens = promptTokens - cacheReadTokens
   if (missedInputTokens === 0) return '100'
 
   const roundedUnits = roundedPercentUnits(cacheReadTokens, promptTokens, decimalPlaces)
-  const fullHitUnits = decimalPlaces === 0 ? 100 : 1_000
+  const fullHitUnits = 100 * (10 ** decimalPlaces)
   if (roundedUnits < fullHitUnits) return displayPercentUnits(roundedUnits, decimalPlaces)
 
   let distinguishingPlaces = 1

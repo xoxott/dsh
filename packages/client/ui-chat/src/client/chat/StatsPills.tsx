@@ -101,13 +101,13 @@ export function formatDuration(ms: number, t: ChatViewSlotProps['t']): string {
 /**
  * Display-ready cache-hit share of prompt-side input over the whole durable log.
  * @param usage - the session's token-usage projection value.
- * @returns integer text when integer rounding stays below 100, otherwise the
- * minimum decimal precision that still rounds below 100; a full hit returns
- * 100, and no billed input returns null.
+ * @returns two-decimal percentage text when ordinary rounding stays below 100,
+ * otherwise the minimum extra precision that still rounds below 100; a full
+ * hit returns 100, and no billed input returns null.
  */
 export function cacheHitPercent(usage: TokenUsageProjection): string | null {
   const denominator = billedInputTokens(usage)
-  return formatCacheHitPercent(usage.cacheReadTokens, denominator)
+  return formatCacheHitPercent(usage.cacheReadTokens, denominator, 2)
 }
 
 /**
