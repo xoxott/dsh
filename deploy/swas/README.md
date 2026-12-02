@@ -26,6 +26,8 @@ The matching public key must already be in the server `authorized_keys`.
 
 Caddy keeps serving `http://<public-ip>/`. Session data stays in `/opt/swas/dsh/data`.
 
+After a deploy, fetch the launch URL only over SSH on your machine (`/opt/swas/swas.sh get-url`). Do not print it from Actions logs.
+
 ## Triggers
 
 - Push to `master`

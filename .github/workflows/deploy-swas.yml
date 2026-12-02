@@ -82,6 +82,8 @@ jobs:
         run: |
           ssh swas "bash '$REMOTE_ROOT/deploy/swas/remote-activate.sh'"
 
-      - name: Print access URL
+      - name: Check service status
         run: |
-          ssh swas '/opt/swas/swas.sh get-url; /opt/swas/swas.sh get-status'
+          # Do not print get-url here: the launch token must not appear in Actions logs.
+          ssh swas '/opt/swas/swas.sh get-status'
+          ssh swas 'systemctl is-active dsh-web-src caddy; ss -lnt | grep -E ":3080|:80" || true'

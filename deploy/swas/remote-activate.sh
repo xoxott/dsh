@@ -34,5 +34,5 @@ systemctl restart caddy.service || true
 sleep 2
 systemctl is-active dsh-web-src caddy
 ss -lnt | grep -E ':3080|:80' || true
-/opt/swas/swas.sh get-url || true
+# Status only — never print get-url here (launch tokens must stay off shared logs).
 /opt/swas/swas.sh get-status || true
