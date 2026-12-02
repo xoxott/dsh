@@ -1,0 +1,87 @@
+# Personal SWAS deploy: build Linux artifacts on GitHub-hosted runners, then
+# rsync the tree to the cloud host and switch systemd to the source unit.
+name: Deploy SWAS
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-swas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PRIMARY_NODE_VERSION: '24.22.3'
+  DSH_TELEMETRY_DISABLED: '1'
+  REMOTE_ROOT: /home/admin/src/deepseek-harness
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5.0.0
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build artifacts
+        run: pnpm run build:artifacts
+
+      - name: Prepare SSH
+        env:
+          SWAS_SSH_KEY: ${{ secrets.SWAS_SSH_KEY }}
+          SWAS_HOST: ${{ secrets.SWAS_HOST }}
+          SWAS_USER: ${{ secrets.SWAS_USER }}
+        run: |
+          test -n "$SWAS_SSH_KEY" || { echo 'missing secret SWAS_SSH_KEY' >&2; exit 1; }
+          test -n "$SWAS_HOST" || { echo 'missing secret SWAS_HOST' >&2; exit 1; }
+          test -n "$SWAS_USER" || { echo 'missing secret SWAS_USER' >&2; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SWAS_SSH_KEY" > ~/.ssh/swas_key
+          chmod 600 ~/.ssh/swas_key
+          ssh-keyscan -H "$SWAS_HOST" >> ~/.ssh/known_hosts
+          {
+            echo "Host swas"
+            echo "  HostName $SWAS_HOST"
+            echo "  User $SWAS_USER"
+            echo "  IdentityFile ~/.ssh/swas_key"
+            echo "  IdentitiesOnly yes"
+            echo "  ServerAliveInterval 30"
+          } > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+
+      - name: Sync built tree to the server
+        run: |
+          ssh swas "mkdir -p '$REMOTE_ROOT' && chown -R admin:admin /home/admin/src"
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude '**/.DS_Store' \
+            --exclude '**/coverage/' \
+            --exclude '**/.turbo/' \
+            --exclude '**/tsconfig.tsbuildinfo' \
+            --exclude 'agent-transcripts/' \
+            ./ "swas:$REMOTE_ROOT/"
+          ssh swas "chown -R admin:admin /home/admin/src"
+
+      - name: Activate source systemd unit
+        run: |
+          ssh swas "bash '$REMOTE_ROOT/deploy/swas/remote-activate.sh'"
+
+      - name: Print access URL
+        run: |
+          ssh swas '/opt/swas/swas.sh get-url; /opt/swas/swas.sh get-status'

@@ -1,0 +1,38 @@
+[Unit]
+Description=DeepSeek Harness Web UI (source deploy)
+Documentation=https://github.com/deepseek-ai/deepseek-harness
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+UMask=0077
+WorkingDirectory=/home/admin/src/deepseek-harness
+Environment=PATH=/usr/local/node-source/bin:/usr/local/bin:/home/admin/src/deepseek-harness/node_modules/.bin:/usr/bin:/bin
+Environment=HOME=/home/admin
+Environment=SHELL=/bin/bash
+Environment=DSH_HOME=/opt/swas/dsh/data
+Environment=NODE_ENV=production
+Environment=DSH_PERMISSION_MODE=workspace-write
+Environment=DSH_TELEMETRY_DISABLED=1
+EnvironmentFile=-/opt/swas/dsh/config/dsh.env
+
+# Prefer the Node binary installed for source deploys; fall back to the image Node.
+ExecStart=/bin/bash -lc 'NODE_BIN=/usr/local/bin/node; if [ -x /usr/local/node-source/bin/node ]; then NODE_BIN=/usr/local/node-source/bin/node; fi; exec "$NODE_BIN" --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts web --patch /opt/swas/dsh/config/workspace.patch.yml --host 127.0.0.1 --port 3080 --trusted-host ${DSH_PUBLIC_HOST} --public-url ${DSH_PUBLIC_URL} --no-open'
+
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dsh-web-src
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=tmpfs
+BindPaths=/home/admin
+ReadWritePaths=/opt/swas/dsh/data /home/admin
+
+[Install]
+WantedBy=multi-user.target
