@@ -64,10 +64,15 @@ jobs:
           } > ~/.ssh/config
           chmod 600 ~/.ssh/config
 
+      # 服务器不跑构建，只接收产物。用不到的可选平台二进制与构建期工具在这里排除，
+      # 每次部署少传约 950M；openai SDK / canvas / pdfjs 是运行时依赖，不排除。
       - name: Sync built tree to the server
         run: |
           ssh swas "mkdir -p '$REMOTE_ROOT' && chown -R admin:admin /home/admin/src"
-          rsync -az --delete \
+          # -H 保留硬链接：pnpm 的 node_modules 内部大量硬链接，不带 -H 跨机同步会拆成
+          #    独立副本，体积接近翻倍（实测多出约 1.9G）。
+          # 以下 exclude 是服务器上用不到的东西，见各条注释。
+          rsync -azH --delete \
             --exclude '.git/' \
             --exclude '.github/' \
             --exclude '**/.DS_Store' \
@@ -75,6 +80,13 @@ jobs:
             --exclude '**/.turbo/' \
             --exclude '**/tsconfig.tsbuildinfo' \
             --exclude 'agent-transcripts/' \
+            --exclude 'node_modules/.cache/' \
+            --exclude 'node_modules/.pnpm/@openai+codex*-linux-x64/' \
+            --exclude 'node_modules/.pnpm/@anthropic-ai+claude-agent-sdk-linux-x64*/' \
+            --exclude 'node_modules/.pnpm/@deepseek-ai+libreoffice-kit-linux-x64*/' \
+            --exclude 'node_modules/.pnpm/mermaid@*/' \
+            --exclude 'node_modules/.pnpm/@tencentcloud+tmeet@*/' \
+            --exclude 'node_modules/.pnpm/@rolldown+binding-*/' \
             ./ "swas:$REMOTE_ROOT/"
           ssh swas "chown -R admin:admin /home/admin/src"
 
