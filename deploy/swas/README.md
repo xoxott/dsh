@@ -34,9 +34,3 @@ After a deploy, fetch the launch URL only over SSH on your machine (`/opt/swas/s
 
 - Push to `master`
 - Manual `workflow_dispatch`
-
-## Rollback to the image CLI
-
-```sh
-ssh dsh-cloud 'systemctl disable --now dsh-web-src; systemctl enable --now dsh-web; systemctl restart caddy; /opt/swas/swas.sh get-url'
-```
