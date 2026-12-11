@@ -22,7 +22,9 @@ The matching public key must already be in the server `authorized_keys`.
 2. Installs Node `24.22.3` and pnpm
 3. Runs `pnpm install --frozen-lockfile` and `pnpm run build:artifacts`
 4. `rsync`s the built tree to `/home/admin/src/deepseek-harness`
-5. Runs `deploy/swas/remote-activate.sh` to switch systemd from image `dsh-web` to `dsh-web-src`
+5. Runs `deploy/swas/remote-activate.sh` to switch systemd from image `dsh-web` to `dsh-web-src` and restart it
+
+`dsh-web-src` runs the built CLI `apps/cli/lib/bin.js` under plain Node. The unit caps the service at `MemoryHigh=1100M`, `MemoryMax=1400M`, `TasksMax=512`, and a 768 MiB V8 heap so agent work on a 2 GiB host kills the service instead of making the host unreachable; systemd then restarts it.
 
 Caddy keeps serving `http://<public-ip>/`. Session data stays in `/opt/swas/dsh/data`.
 

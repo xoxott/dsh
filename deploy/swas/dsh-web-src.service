@@ -17,16 +17,25 @@ Environment=DSH_HOME=/opt/swas/dsh/data
 Environment=NODE_ENV=production
 Environment=DSH_PERMISSION_MODE=workspace-write
 Environment=DSH_TELEMETRY_DISABLED=1
+# Cap V8 on 2 GiB SWAS hosts so agent work cannot thrash the whole machine into swap.
+Environment=NODE_OPTIONS=--max-old-space-size=768
 EnvironmentFile=-/opt/swas/dsh/config/dsh.env
 
 # Prefer the Node binary installed for source deploys; fall back to the image Node.
-ExecStart=/bin/bash -lc 'NODE_BIN=/usr/local/bin/node; if [ -x /usr/local/node-source/bin/node ]; then NODE_BIN=/usr/local/node-source/bin/node; fi; exec "$NODE_BIN" --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts web --patch /opt/swas/dsh/config/workspace.patch.yml --host 127.0.0.1 --port 3080 --trusted-host ${DSH_PUBLIC_HOST} --public-url ${DSH_PUBLIC_URL} --no-open'
+# Runs the built CLI that the deploy workflow produces with build:artifacts.
+ExecStart=/bin/bash -lc 'NODE_BIN=/usr/local/bin/node; if [ -x /usr/local/node-source/bin/node ]; then NODE_BIN=/usr/local/node-source/bin/node; fi; exec "$NODE_BIN" --heapsnapshot-near-heap-limit=1 --report-on-fatalerror apps/cli/lib/bin.js web --patch /opt/swas/dsh/config/workspace.patch.yml --host 127.0.0.1 --port 3080 --trusted-host ${DSH_PUBLIC_HOST} --public-url ${DSH_PUBLIC_URL} --no-open'
 
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=dsh-web-src
+
+# Keep ~0.5–0.6 GiB for OS/Caddy/agent tools; kill the unit before the host becomes unreachable.
+MemoryAccounting=true
+MemoryHigh=1100M
+MemoryMax=1400M
+TasksMax=512
 
 NoNewPrivileges=true
 PrivateTmp=true

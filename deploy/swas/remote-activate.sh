@@ -28,7 +28,9 @@ chown -R admin:admin /home/admin/src
 # Keep Caddy; swap the backend from the image CLI to the source tree.
 systemctl disable --now dsh-web.service || true
 systemctl daemon-reload
-systemctl enable --now dsh-web-src.service
+systemctl enable dsh-web-src.service
+# Restart so a new tree and unit file take effect even when the service is already running.
+systemctl restart dsh-web-src.service
 systemctl restart caddy.service || true
 
 sleep 2
