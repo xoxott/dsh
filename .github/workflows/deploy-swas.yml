@@ -6,6 +6,11 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA, tag, or branch to deploy (empty deploys the selected branch head)
+        required: false
+        default: ''
 
 concurrency:
   group: deploy-swas-${{ github.ref }}
@@ -26,6 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
 
       - uses: pnpm/action-setup@v5.0.0
@@ -93,6 +99,8 @@ jobs:
       - name: Activate source systemd unit
         run: |
           ssh swas "bash '$REMOTE_ROOT/deploy/swas/remote-activate.sh'"
+          # remote-activate.sh comes from the deployed ref and may not restart a running service.
+          ssh swas "systemctl restart dsh-web-src.service"
 
       - name: Check service status
         run: |
